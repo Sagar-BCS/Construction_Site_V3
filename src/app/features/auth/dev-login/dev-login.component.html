@@ -1,0 +1,52 @@
+<app-auth-shell [showDevBadge]="true">
+  <app-login-card
+    [prefill]="selectedCredentials()"
+    [prefillNonce]="prefillNonce()"
+  />
+
+  <div
+    class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="mb-3 flex items-center justify-between gap-2">
+      <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">
+        Development quick-fill
+      </span>
+      <span class="text-xs text-slate-500 dark:text-slate-400">
+        Excluded from prod build
+      </span>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+      @for (preset of presets; track preset.role) {
+        <button
+          type="button"
+          (click)="fillPreset(preset)"
+          [class]="
+            activeRole() === preset.role
+              ? 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-blue-600 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-200'
+              : 'inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-800 transition-colors hover:border-slate-400 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700'
+          "
+        >
+          @switch (preset.role) {
+            @case ('SuperAdmin') {
+              <svg lucideShieldCheck class="h-3.5 w-3.5 shrink-0"></svg>
+            }
+            @case ('Admin') {
+              <svg lucideBuilding class="h-3.5 w-3.5 shrink-0"></svg>
+            }
+            @case ('Manager') {
+              <svg lucideUsers class="h-3.5 w-3.5 shrink-0"></svg>
+            }
+            @case ('Supervisor') {
+              <svg lucideWrench class="h-3.5 w-3.5 shrink-0"></svg>
+            }
+            @default {
+              <svg lucideUser class="h-3.5 w-3.5 shrink-0"></svg>
+            }
+          }
+          <span>{{ preset.label }}</span>
+        </button>
+      }
+    </div>
+  </div>
+</app-auth-shell>

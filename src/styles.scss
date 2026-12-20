@@ -1,1 +1,101 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@angular/material' as mat;
+
+:root {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$orange-palette,
+      theme-type: light,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  --bc-surface-canvas: #f8fafc;
+  --bc-surface-card: #ffffff;
+  --bc-surface-subtle: #f1f5f9;
+  --bc-border-subtle: #e2e8f0;
+  --bc-border-strong: #cbd5e1;
+  --bc-ink-primary: #0f172a;
+  --bc-ink-secondary: #475569;
+  --bc-accent: #1d4ed8;
+  --bc-accent-hover: #1e40af;
+
+  /* Persisted UI Density Variables (Normal default) */
+  --bc-density-row-height: 44px;
+  --bc-density-cell-px: 16px;
+  --bc-density-cell-py: 10px;
+  --bc-density-font-size: 0.875rem;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$azure-palette,
+      tertiary: mat.$orange-palette,
+      theme-type: dark,
+    ),
+    typography: Roboto,
+    density: 0,
+  ));
+
+  --bc-surface-canvas: #020617;
+  --bc-surface-card: #0f172a;
+  --bc-surface-subtle: #1e293b;
+  --bc-border-subtle: #1e293b;
+  --bc-border-strong: #334155;
+  --bc-ink-primary: #f8fafc;
+  --bc-ink-secondary: #94a3b8;
+  --bc-accent: #3b82f6;
+  --bc-accent-hover: #2563eb;
+}
+
+html[data-density='compact'] {
+  --bc-density-row-height: 32px;
+  --bc-density-cell-px: 12px;
+  --bc-density-cell-py: 6px;
+  --bc-density-font-size: 0.8125rem;
+}
+
+html[data-density='normal'] {
+  --bc-density-row-height: 44px;
+  --bc-density-cell-px: 16px;
+  --bc-density-cell-py: 10px;
+  --bc-density-font-size: 0.875rem;
+}
+
+html[data-density='spacious'] {
+  --bc-density-row-height: 52px;
+  --bc-density-cell-px: 20px;
+  --bc-density-cell-py: 14px;
+  --bc-density-font-size: 0.9375rem;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--bc-surface-canvas);
+  color: var(--bc-ink-primary);
+}
+
+/* Keep Material snackbars readable in light & dark mode */
+.bc-snackbar-success .mdc-snackbar__surface {
+  background-color: #065f46 !important;
+  color: #ffffff !important;
+}
+
+.bc-snackbar-error .mdc-snackbar__surface {
+  background-color: #991b1b !important;
+  color: #ffffff !important;
+}
+
+.bc-snackbar-info .mdc-snackbar__surface {
+  background-color: #1e293b !important;
+  color: #f8fafc !important;
+}
