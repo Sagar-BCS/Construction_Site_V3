@@ -8,7 +8,7 @@
 
 **BuildCore V3** is a speed-first, role-adaptive **Construction Site & Field Operations Management** web application built with **Zoneless Angular 22**, designed for real jobsite ergonomics—daylight readability, fast mobile clock-ins, multi-site workforce & contractor oversight, hour-meter machinery billing with diesel debit settlements, UPI-verified expense approvals, salary slips, and material stock control.
 
-> **Version 3 Upgrade:** This repository is the next-generation **V3 Frontend** evolving from the original **V1** platform ([V1 Frontend](https://github.com/Sagar-BCS/Construction_Site_Frontend) · [V1 Backend](https://github.com/Sagar-BCS/Construction_Site_BackEnd)) and the **V2** Material UI migration ([V2 Frontend](https://github.com/Sagar-BCS/Construction_Site_Frontend_MatUI)). It pairs with a dedicated **V3 Backend** repository (`Site_Api_V2` — `.NET 10 LTS` + MS SQL Server 2012 SSDT, separate repo).
+> **Version 3 Upgrade:** This repository is the next-generation **V3 Frontend** evolving from the original **V1** platform ([V1 Frontend](https://github.com/Sagar-BCS/Construction_Site_Frontend) · [V1 Backend](https://github.com/Sagar-BCS/Construction_Site_BackEnd)) and the **V2** Material UI migration ([V2 Frontend](https://github.com/Sagar-BCS/Construction_Site_Frontend_MatUI)). It pairs with the dedicated **V3 Backend** repository **[Construction_Site_BackEnd_V2](https://github.com/Sagar-BCS/Construction_Site_BackEnd_V2)** (`Site_Api_V2` — `.NET 10 LTS` + MS SQL Server 2012 SSDT).
 
 ---
 
@@ -18,8 +18,8 @@
 |---|---|---|---|
 | **V1** | [Construction_Site_Frontend](https://github.com/Sagar-BCS/Construction_Site_Frontend) *(Angular `NgModule` + Bootstrap 5)* | [Construction_Site_BackEnd](https://github.com/Sagar-BCS/Construction_Site_BackEnd) *(ASP.NET Core 8 + SQL Server 2012)* | Initial end-to-end site operations MVP |
 | **V2** | [Construction_Site_Frontend_MatUI](https://github.com/Sagar-BCS/Construction_Site_Frontend_MatUI) *(Angular 19.2 Standalone + Material 19 + Tailwind v4)* | ASP.NET Core 8 | Standalone migration, Material M3 UI, Zod schemas, 303 unit tests |
-| **V3 Frontend (This Repo)** | [Construction_Site_V3](https://github.com/Sagar-BCS/Construction_Site_V3) *(Angular 22.3 Zoneless + Signals + `@angular/aria` + Tailwind v4 + minimal Material)* | Dedicated **V3 Backend** (`Site_Api_V2`, `.NET 10 LTS` + SSDT `Sql110`) | **Sub-125 KB initial transfer, zero `zone.js`, Signal Forms, field-first UX** |
-| **V3 Backend (Separate Repo)** | Pairs with [Construction_Site_V3](https://github.com/Sagar-BCS/Construction_Site_V3) | **`Site_Api_V2`** *(.NET 10 LTS + VS 2026 SSDT `Sql110` for SQL Server 2012 + xUnit)* | **Cohesive domain controllers, RFC 9457 `ProblemDetails`, Scalar + Swagger, SARGable SQL 2012 queries** |
+| **V3 Frontend (This Repo)** | [Construction_Site_V3](https://github.com/Sagar-BCS/Construction_Site_V3) *(Angular 22.3 Zoneless + Signals + `@angular/aria` + Tailwind v4 + minimal Material)* | [Construction_Site_BackEnd_V2](https://github.com/Sagar-BCS/Construction_Site_BackEnd_V2) *(`.NET 10 LTS` + SSDT `Sql110`)* | **Sub-125 KB initial transfer, zero `zone.js`, Signal Forms, field-first UX** |
+| **V3 Backend (Separate Repo)** | Pairs with [Construction_Site_V3](https://github.com/Sagar-BCS/Construction_Site_V3) | **[Construction_Site_BackEnd_V2](https://github.com/Sagar-BCS/Construction_Site_BackEnd_V2)** *(`Site_Api_V2`: .NET 10 LTS + VS 2026 SSDT `Sql110` for SQL Server 2012 + xUnit)* | **Cohesive domain controllers, RFC 9457 `ProblemDetails`, Scalar + Swagger, SARGable SQL 2012 queries** |
 
 ---
 
