@@ -1,0 +1,31 @@
+<nav
+  aria-label="Mobile quick actions"
+  class="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-xs md:hidden dark:border-slate-800 dark:bg-slate-900/95"
+>
+  <div class="grid grid-cols-5 items-stretch">
+    @for (item of quickItems(); track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="text-blue-700 dark:text-blue-400 font-semibold"
+        [routerLinkActiveOptions]="{ exact: item.route === '/dashboard' }"
+        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+      >
+        <app-nav-icon
+          [icon]="menuService.resolveIcon(item.icon, item.route)"
+          iconClass="h-5 w-5 shrink-0"
+        />
+        <span class="max-w-full truncate">{{ item.title }}</span>
+      </a>
+    }
+
+    <button
+      type="button"
+      (click)="openMenuDrawer.emit()"
+      aria-label="Open all navigation links"
+      class="flex min-h-12 min-w-0 cursor-pointer flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+    >
+      <svg lucideMenu class="h-5 w-5 shrink-0"></svg>
+      <span class="max-w-full truncate">More</span>
+    </button>
+  </div>
+</nav>

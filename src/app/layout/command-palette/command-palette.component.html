@@ -1,0 +1,110 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/50 px-4 pt-16 backdrop-blur-[1px] sm:pt-24"
+    (click)="closePalette.emit()"
+  >
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick command palette"
+      (click)="$event.stopPropagation()"
+      class="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900"
+    >
+      <!-- Search Bar -->
+      <div
+        class="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-800"
+      >
+        <svg lucideSearch class="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400"></svg>
+        <input
+          #searchInput
+          type="text"
+          [value]="query()"
+          (input)="onSearchInput($event)"
+          (keydown.enter)="onSearchEnter($event)"
+          placeholder="Jump to page, theme, or density..."
+          aria-label="Search commands and routes"
+          class="min-w-0 flex-1 bg-transparent text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
+        />
+        <button
+          type="button"
+          (click)="closePalette.emit()"
+          aria-label="Close command palette"
+          class="inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+        >
+          <svg lucideX class="h-4 w-4"></svg>
+        </button>
+      </div>
+
+      <!-- Results Listbox -->
+      <div class="max-h-80 overflow-y-auto p-2">
+        @if (filteredActions().length === 0) {
+          <p class="px-4 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No matching commands for "{{ query() }}".
+          </p>
+        } @else {
+          <ul
+            ngListbox
+            [(value)]="selectedIds"
+            aria-label="Available commands"
+            class="space-y-1"
+          >
+            @for (action of filteredActions(); track action.id) {
+              <li
+                ngOption
+                [value]="action.id"
+                (click)="execute(action)"
+                class="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm text-slate-800 transition-colors hover:bg-slate-100 aria-selected:bg-blue-50 aria-selected:text-blue-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:aria-selected:bg-blue-950/70 dark:aria-selected:text-blue-200"
+              >
+                <div class="flex min-w-0 items-center gap-3">
+                  <div
+                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                  >
+                    @if (action.iconKey) {
+                      <app-nav-icon [icon]="action.iconKey" iconClass="h-4 w-4" />
+                    } @else if (action.actionType === 'theme') {
+                      @if (preferences.theme() === 'dark') {
+                        <svg lucideSun class="h-4 w-4 text-amber-500"></svg>
+                      } @else {
+                        <svg lucideMoon class="h-4 w-4"></svg>
+                      }
+                    } @else if (action.actionType === 'logout') {
+                      <svg lucideLogOut class="h-4 w-4 text-red-600 dark:text-red-400"></svg>
+                    } @else {
+                      <svg lucideSlidersHorizontal class="h-4 w-4"></svg>
+                    }
+                  </div>
+                  <div class="min-w-0">
+                    <p class="truncate font-medium">{{ action.title }}</p>
+                    <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                      {{ action.subtitle }}
+                    </p>
+                  </div>
+                </div>
+
+                <span
+                  class="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                >
+                  {{ action.category }}
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+
+      <!-- Footer Hint -->
+      <div
+        class="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-400"
+      >
+        <span class="inline-flex items-center gap-1.5">
+          <svg lucideCornerDownLeft class="h-3.5 w-3.5"></svg>
+          <span>Enter to run</span>
+        </span>
+        <span class="inline-flex items-center gap-1">
+          <svg lucideCommand class="h-3.5 w-3.5"></svg>
+          <span>K to toggle · Esc to close</span>
+        </span>
+      </div>
+    </div>
+  </div>
+}

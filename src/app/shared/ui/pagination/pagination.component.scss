@@ -1,0 +1,8 @@
+:host {
+  display: block;
+}
+
+.bc-pagination ::ng-deep .mat-mdc-paginator {
+  background: transparent;
+  min-height: var(--bc-density-row-height, 44px);
+}

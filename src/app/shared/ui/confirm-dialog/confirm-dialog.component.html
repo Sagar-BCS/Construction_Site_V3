@@ -1,0 +1,48 @@
+<div class="p-6 text-slate-900 dark:text-slate-100">
+  <div class="flex items-start gap-4">
+    <div
+      [class]="'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ' + iconWrapClasses()"
+    >
+      @switch (variant()) {
+        @case ('danger') {
+          <svg lucideTrash class="h-5 w-5"></svg>
+        }
+        @case ('warning') {
+          <svg lucideTriangleExclamationPoint class="h-5 w-5"></svg>
+        }
+        @default {
+          <svg lucideCircleQuestionMark class="h-5 w-5"></svg>
+        }
+      }
+    </div>
+
+    <div class="min-w-0 flex-1">
+      <h2 mat-dialog-title class="!m-0 !p-0 text-lg font-semibold text-slate-900 dark:text-slate-50">
+        {{ data.title }}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+        {{ data.message }}
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <button
+      type="button"
+      (click)="cancel()"
+      class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+    >
+      {{ cancelText() }}
+    </button>
+    <button
+      type="button"
+      (click)="confirm()"
+      [class]="
+        'inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 ' +
+        confirmButtonClasses()
+      "
+    >
+      {{ confirmText() }}
+    </button>
+  </div>
+</div>

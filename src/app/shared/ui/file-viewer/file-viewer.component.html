@@ -1,0 +1,107 @@
+<div
+  class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+>
+  <div
+    class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 px-4 py-3 dark:border-slate-800"
+  >
+    <div class="flex min-w-0 items-center gap-2">
+      <svg lucideFileText class="h-4 w-4 shrink-0 text-blue-700 dark:text-blue-400"></svg>
+      <span class="truncate text-sm font-semibold">{{ resolvedTitle() }}</span>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      @if (fileKind() === 'image') {
+        <button
+          type="button"
+          (click)="zoomOut()"
+          aria-label="Zoom out"
+          class="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg lucideZoomOut class="h-4 w-4"></svg>
+        </button>
+        <button
+          type="button"
+          (click)="resetZoom()"
+          class="inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          {{ zoomPercent() }}%
+        </button>
+        <button
+          type="button"
+          (click)="zoomIn()"
+          aria-label="Zoom in"
+          class="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg lucideZoomIn class="h-4 w-4"></svg>
+        </button>
+      }
+
+      @if (isSafeUrl()) {
+        <a
+          [href]="resolvedSrc()"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Open file in new tab"
+          class="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg lucideExternalLink class="h-4 w-4"></svg>
+        </a>
+        <a
+          [href]="resolvedSrc()"
+          [attr.download]="resolvedFileName()"
+          aria-label="Download file"
+          class="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-blue-700 px-3 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+        >
+          <svg lucideDownload class="h-3.5 w-3.5"></svg>
+          <span>Download</span>
+        </a>
+      }
+
+      @if (isDialog()) {
+        <button
+          type="button"
+          (click)="close()"
+          aria-label="Close preview"
+          class="inline-flex min-h-9 min-w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <svg lucideX class="h-4 w-4"></svg>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="flex min-h-64 items-center justify-center overflow-auto bg-slate-100 p-4 dark:bg-slate-950">
+    @switch (fileKind()) {
+      @case ('image') {
+        <img
+          [src]="resolvedSrc()"
+          [alt]="resolvedTitle()"
+          [style.width.%]="zoomPercent()"
+          class="max-h-[70vh] max-w-none rounded-lg object-contain shadow-xs transition-[width] duration-150"
+        />
+      }
+      @case ('pdf') {
+        @if (safePdfUrl(); as pdfUrl) {
+          <iframe
+            [src]="pdfUrl"
+            [title]="resolvedTitle()"
+            class="h-[70vh] w-full rounded-lg border border-slate-200 bg-white dark:border-slate-800"
+          ></iframe>
+        }
+      }
+      @case ('unsupported') {
+        <div class="max-w-sm text-center">
+          <p class="text-sm font-medium text-slate-800 dark:text-slate-200">
+            Inline preview is unavailable for this file type.
+          </p>
+          <p class="mt-1 text-xs text-slate-600 dark:text-slate-400">
+            Use Download or Open in new tab to view {{ resolvedFileName() }}.
+          </p>
+        </div>
+      }
+      @default {
+        <p class="text-sm text-slate-500 dark:text-slate-400">No file selected.</p>
+      }
+    }
+  </div>
+</div>

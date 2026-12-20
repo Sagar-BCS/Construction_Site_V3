@@ -1,0 +1,24 @@
+<nav aria-label="Breadcrumb" class="min-w-0">
+  <ol class="flex min-w-0 items-center gap-1.5 text-sm">
+    @for (crumb of breadcrumbs(); track crumb.url + crumb.label; let isLast = $last) {
+      <li class="flex min-w-0 items-center gap-1.5">
+        @if (!isLast) {
+          <a
+            [routerLink]="crumb.url"
+            class="truncate text-slate-600 transition-colors hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+          >
+            {{ crumb.label }}
+          </a>
+          <svg
+            lucideChevronRight
+            class="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-slate-500"
+          ></svg>
+        } @else {
+          <span class="truncate font-semibold text-slate-900 dark:text-slate-100">
+            {{ crumb.label }}
+          </span>
+        }
+      </li>
+    }
+  </ol>
+</nav>

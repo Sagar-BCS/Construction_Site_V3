@@ -1,0 +1,53 @@
+<div
+  class="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100"
+>
+  <!-- Mobile Drawer Backdrop -->
+  @if (mobileSidebarOpen()) {
+    <div
+      class="fixed inset-0 z-30 bg-slate-950/50 lg:hidden"
+      (click)="closeMobileSidebar()"
+      aria-hidden="true"
+    ></div>
+  }
+
+  <!-- Sidebar Rail (Static on Desktop, Slide-Over on Mobile) -->
+  <aside
+    aria-label="Sidebar"
+    [class]="
+      'fixed inset-y-0 left-0 z-40 shrink-0 transition-all duration-200 lg:static ' +
+      (mobileSidebarOpen() ? 'translate-x-0 ' : '-translate-x-full lg:translate-x-0 ') +
+      (sidebarCollapsed() && !mobileSidebarOpen() ? 'w-20 overflow-hidden' : 'w-64')
+    "
+  >
+    <app-sidebar
+      [collapsed]="sidebarCollapsed() && !mobileSidebarOpen()"
+      [mobileOpen]="mobileSidebarOpen()"
+      (toggleCollapse)="toggleCollapse()"
+      (closeMobile)="closeMobileSidebar()"
+    />
+  </aside>
+
+  <!-- Single-Source Main Content Column -->
+  <div class="flex min-w-0 flex-1 flex-col overflow-hidden">
+    <app-header
+      (toggleMobileSidebar)="toggleMobileSidebar()"
+      (openCommandPalette)="openCommandPalette()"
+    />
+
+    <main
+      tabindex="-1"
+      class="min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-4 py-4 pb-20 md:px-6 md:py-6 md:pb-6"
+    >
+      <router-outlet />
+    </main>
+  </div>
+
+  <app-mobile-bottom-bar (openMenuDrawer)="toggleMobileSidebar()" />
+
+  @defer (when commandPaletteOpen(); prefetch on idle) {
+    <app-command-palette
+      [open]="commandPaletteOpen()"
+      (closePalette)="closeCommandPalette()"
+    />
+  }
+</div>
