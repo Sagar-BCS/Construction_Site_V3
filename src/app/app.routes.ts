@@ -31,6 +31,38 @@ export const routes: Routes = [
             (m) => m.DashboardPlaceholderComponent,
           ),
       },
+      {
+        path: 'settings',
+        data: { breadcrumb: 'Settings', tab: 'profile' },
+        loadComponent: () =>
+          import('./features/settings/settings-page.component').then(
+            (m) => m.SettingsPageComponent,
+          ),
+      },
+      {
+        path: 'settings/profile',
+        data: { breadcrumb: 'Profile', tab: 'profile' },
+        loadComponent: () =>
+          import('./features/settings/settings-page.component').then(
+            (m) => m.SettingsPageComponent,
+          ),
+      },
+      {
+        path: 'settings/preferences',
+        data: { breadcrumb: 'Preferences', tab: 'preferences' },
+        loadComponent: () =>
+          import('./features/settings/settings-page.component').then(
+            (m) => m.SettingsPageComponent,
+          ),
+      },
+      {
+        path: 'settings/security',
+        data: { breadcrumb: 'Security', tab: 'security' },
+        loadComponent: () =>
+          import('./features/settings/settings-page.component').then(
+            (m) => m.SettingsPageComponent,
+          ),
+      },
     ],
   },
   {

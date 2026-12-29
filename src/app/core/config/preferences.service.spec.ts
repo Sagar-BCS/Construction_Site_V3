@@ -24,16 +24,26 @@ describe('Core Config Services', () => {
 
     expect(prefs.theme()).toBe('light');
     expect(prefs.density()).toBe('normal');
+    expect(prefs.dateFormat()).toBe('dd MMM yyyy');
     expect(document.documentElement.classList.contains('dark')).toBe(false);
     expect(document.documentElement.getAttribute('data-density')).toBe('normal');
 
     prefs.toggleTheme();
     prefs.setDensity('compact');
+    prefs.setDateFormat('yyyy-MM-dd');
     TestBed.tick();
 
     expect(prefs.theme()).toBe('dark');
+    expect(prefs.dateFormat()).toBe('yyyy-MM-dd');
     expect(document.documentElement.classList.contains('dark')).toBe(true);
     expect(document.documentElement.getAttribute('data-density')).toBe('compact');
+
+    prefs.resetDefaults();
+    TestBed.tick();
+
+    expect(prefs.theme()).toBe('light');
+    expect(prefs.density()).toBe('normal');
+    expect(prefs.dateFormat()).toBe('dd MMM yyyy');
   });
 
   it('NetworkAwarePreloadingStrategy respects preload=false and slow/saveData connections', async () => {

@@ -72,7 +72,9 @@ BuildCore V3 is being delivered incrementally across small, verified component c
   - `CP1.1` Sites & Assignments SSDT Schema + `SitesController` (enforcing max `1` Supervisor & max `1` Manager per site while supporting multi-site Managers, `17/17` backend tests passing)
   - `CP1.4` Dashboard Summary, 3-Day Shift Schedule & SQL-Backed `WorkSchedulePresets` API (`22/22` backend tests passing)
   - `CP0.4` Dynamic App Shell (`Sidebar`, `Header`, `Breadcrumb`, `Cmd+K` Command Palette, Mobile Sticky Bottom Bar `51px` targets, Light/Dark & `Compact`/`Normal`/`Spacious` Density Toggle, Shared UI Primitives; `27/27` Vitest tests + Playwright verified)
-- **Next Up (`CP0.5` → `CP5.3`):**
+  - `CP0.5` Functional Settings (`Profile`, `Preferences` w/ persisted `dateFormat` + `appDate` pipe, `Security` Change Password Signal Form; `32/32` Vitest tests + Playwright verified)
+  - `CP2.1` Backend Attendance & Calendar Heatmap API (`26/26` xUnit tests passing)
+- **Next Up (`CP1.2` → `CP5.3`):**
   - Settings & Change Password UI (`CP0.5`), Sites & Dual-List Assignment UI + Role-Adaptive Dashboard (`CP1.2`–`CP1.5`)
   - Attendance Clock-In, `@defer` Chart.js Reports, Calendar Heatmap & Workforce/Contractor/KYC Document Management (`CP2.1`–`CP2.7`)
   - Machinery Meter-Difference Logbook (`Working`/`Idle`/`No Work`/`Transfer`), Exact Diesel Cost/Debit & Settlement Reports + Excel Export (`CP3.1`–`CP3.5`)

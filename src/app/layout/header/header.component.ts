@@ -8,12 +8,14 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import {
   LucideCommand,
   LucideLogOut,
   LucideMenu,
   LucideMoon,
   LucideSearch,
+  LucideSettings,
   LucideSlidersHorizontal,
   LucideSun,
   LucideUser,
@@ -37,6 +39,7 @@ const DENSITY_OPTIONS: readonly DensityOption[] = [
 @Component({
   selector: 'app-header',
   imports: [
+    RouterLink,
     BreadcrumbComponent,
     Toolbar,
     ToolbarWidget,
@@ -47,6 +50,7 @@ const DENSITY_OPTIONS: readonly DensityOption[] = [
     LucideSun,
     LucideMoon,
     LucideUser,
+    LucideSettings,
     LucideLogOut,
     LucideSlidersHorizontal,
   ],

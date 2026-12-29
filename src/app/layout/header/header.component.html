@@ -133,6 +133,16 @@
 
           <hr class="my-1.5 border-slate-200 md:hidden dark:border-slate-800" />
 
+          <a
+            routerLink="/settings"
+            role="menuitem"
+            (click)="closeAccountMenu()"
+            class="flex min-h-11 w-full items-center gap-2 rounded-xl px-3 text-sm font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <svg lucideSettings class="h-4 w-4"></svg>
+            <span>Settings</span>
+          </a>
+
           <button
             type="button"
             role="menuitem"

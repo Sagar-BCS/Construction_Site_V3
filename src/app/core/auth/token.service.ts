@@ -25,6 +25,7 @@ export class TokenService {
   private readonly userState = signal<AuthUser | null>(this.readInitialUser());
 
   readonly token = this.tokenState.asReadonly();
+  readonly expiresAt = this.expiresAtState.asReadonly();
   readonly user = this.userState.asReadonly();
 
   readonly isAuthenticated = computed(() => {

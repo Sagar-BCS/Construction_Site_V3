@@ -99,6 +99,19 @@ export class CommandPaletteComponent {
       });
     }
 
+    const hasSettings = navActions.some((a) => a.route === '/settings');
+    if (!hasSettings) {
+      navActions.push({
+        id: 'nav-settings-fallback',
+        title: 'Settings',
+        subtitle: 'Profile, Preferences & Security · /settings',
+        category: 'Navigation',
+        iconKey: 'settings',
+        actionType: 'route',
+        route: '/settings',
+      });
+    }
+
     const themeLabel =
       this.preferences.theme() === 'dark'
         ? 'Switch to Light theme'

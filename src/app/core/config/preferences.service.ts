@@ -9,7 +9,7 @@ import {
 
 const STORAGE_KEY = 'buildcore_prefs_v3';
 
-const DEFAULT_PREFERENCES: UserPreferences = {
+export const DEFAULT_USER_PREFERENCES: UserPreferences = {
   theme: 'light',
   density: 'normal',
   dateFormat: 'dd MMM yyyy',
@@ -69,15 +69,21 @@ export class PreferencesService {
     this.dateFormat.set(dateFormat);
   }
 
+  resetDefaults(): void {
+    this.theme.set(DEFAULT_USER_PREFERENCES.theme);
+    this.density.set(DEFAULT_USER_PREFERENCES.density);
+    this.dateFormat.set(DEFAULT_USER_PREFERENCES.dateFormat);
+  }
+
   private loadInitial(): UserPreferences {
     if (!isPlatformBrowser(this.platformId)) {
-      return DEFAULT_PREFERENCES;
+      return DEFAULT_USER_PREFERENCES;
     }
 
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        return DEFAULT_PREFERENCES;
+        return DEFAULT_USER_PREFERENCES;
       }
 
       const parsed = JSON.parse(raw) as Partial<UserPreferences>;
@@ -92,12 +98,12 @@ export class PreferencesService {
         dateFormat:
           parsed.dateFormat === 'dd MMM yyyy' ||
           parsed.dateFormat === 'yyyy-MM-dd' ||
-          parsed.dateFormat === 'dd/MM/yyyy'
+          parsed.dateFormat === 'dd-MM-yyyy'
             ? parsed.dateFormat
             : 'dd MMM yyyy',
       };
     } catch {
-      return DEFAULT_PREFERENCES;
+      return DEFAULT_USER_PREFERENCES;
     }
   }
 }
