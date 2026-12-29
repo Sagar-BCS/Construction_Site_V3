@@ -1,0 +1,186 @@
+<div class="flex max-h-[90vh] flex-col bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100">
+  <!-- Dialog Header -->
+  <div
+    class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4 dark:border-slate-800"
+  >
+    <div class="flex min-w-0 items-center gap-3">
+      <div
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+      >
+        <svg lucideBuilding class="h-5 w-5"></svg>
+      </div>
+      <div class="min-w-0">
+        <h2 mat-dialog-title class="!m-0 !p-0 truncate text-lg font-semibold">
+          {{ dialogTitle() }}
+        </h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          Configure site address, map pin, and supervisor details.
+        </p>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      (click)="onCancel()"
+      aria-label="Close site dialog"
+      class="inline-flex min-h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
+    >
+      <svg lucideX class="h-5 w-5"></svg>
+    </button>
+  </div>
+
+  <!-- Dialog Body -->
+  <form
+    (submit)="onSubmit(); $event.preventDefault()"
+    class="min-h-0 flex-1 overflow-y-auto px-6 py-5"
+    novalidate
+  >
+    @if (isLoading()) {
+      <div class="flex flex-col items-center justify-center gap-3 py-12">
+        <mat-spinner diameter="32"></mat-spinner>
+        <p class="text-sm text-slate-600 dark:text-slate-400">Loading site details...</p>
+      </div>
+    } @else {
+      @if (apiError()) {
+        <div
+          role="alert"
+          class="mb-5 flex items-start gap-2.5 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-800 dark:border-red-800/80 dark:bg-red-950/60 dark:text-red-200"
+        >
+          <svg lucideCircleExclamationPoint class="mt-0.5 h-4 w-4 shrink-0"></svg>
+          <span>{{ apiError() }}</span>
+        </div>
+      }
+
+      <div class="space-y-4">
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+          <mat-label>Site name</mat-label>
+          <input
+            matInput
+            type="text"
+            placeholder="e.g. Horizon Tower Phase 2"
+            [formField]="siteForm.siteName"
+          />
+          @if (siteForm.siteName().touched() && siteForm.siteName().errors().length > 0) {
+            <mat-error>{{ siteForm.siteName().errors()[0].message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+          <mat-label>Location / Address</mat-label>
+          <svg lucideMapPin matPrefix class="ml-1 mr-2 h-4 w-4 text-slate-500 dark:text-slate-400"></svg>
+          <input
+            matInput
+            type="text"
+            placeholder="e.g. Sector 44, Gurugram"
+            [formField]="siteForm.location"
+          />
+          @if (siteForm.location().touched() && siteForm.location().errors().length > 0) {
+            <mat-error>{{ siteForm.location().errors()[0].message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+          <mat-label>Google Maps URL (optional)</mat-label>
+          <input
+            matInput
+            type="url"
+            placeholder="https://maps.google.com/?q=28.4595,77.0266"
+            [formField]="siteForm.googleMapsUrl"
+          />
+          <mat-hint>Coordinates are auto-extracted server-side when present in URL.</mat-hint>
+          @if (
+            siteForm.googleMapsUrl().touched() &&
+            siteForm.googleMapsUrl().errors().length > 0
+          ) {
+            <mat-error>{{ siteForm.googleMapsUrl().errors()[0].message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Latitude (optional)</mat-label>
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              placeholder="e.g. 28.4595"
+              [formField]="siteForm.latitude"
+            />
+            @if (siteForm.latitude().touched() && siteForm.latitude().errors().length > 0) {
+              <mat-error>{{ siteForm.latitude().errors()[0].message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Longitude (optional)</mat-label>
+            <input
+              matInput
+              type="text"
+              inputmode="decimal"
+              placeholder="e.g. 77.0266"
+              [formField]="siteForm.longitude"
+            />
+            @if (siteForm.longitude().touched() && siteForm.longitude().errors().length > 0) {
+              <mat-error>{{ siteForm.longitude().errors()[0].message }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (supervisors().length > 0) {
+          <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+            <mat-label>Site Supervisor (optional)</mat-label>
+            <select matNativeControl [formField]="siteForm.supervisorId">
+              <option value="">Unassigned</option>
+              @for (sup of supervisors(); track sup.id) {
+                <option [value]="sup.id">
+                  {{ sup.fullName }}{{ sup.currentSiteName ? ' (' + sup.currentSiteName + ')' : '' }}
+                </option>
+              }
+            </select>
+          </mat-form-field>
+        }
+
+        <mat-form-field appearance="outline" class="w-full" subscriptSizing="dynamic">
+          <mat-label>Work / Site description (optional)</mat-label>
+          <textarea
+            matInput
+            rows="3"
+            placeholder="Scope of work, shift instructions, or notes"
+            [formField]="siteForm.description"
+          ></textarea>
+          @if (siteForm.description().touched() && siteForm.description().errors().length > 0) {
+            <mat-error>{{ siteForm.description().errors()[0].message }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    }
+
+    <!-- Dialog Footer Actions -->
+    <div
+      class="mt-6 flex flex-col-reverse gap-2 border-t border-slate-200 pt-4 sm:flex-row sm:justify-end dark:border-slate-800"
+    >
+      <button
+        type="button"
+        (click)="onCancel()"
+        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+      >
+        Cancel
+      </button>
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting() || isLoading()"
+        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-blue-700 px-5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-65 dark:bg-blue-600 dark:hover:bg-blue-500"
+      >
+        <span class="inline-flex items-center justify-center gap-2">
+          @if (isSubmitting()) {
+            <mat-spinner diameter="18" class="shrink-0"></mat-spinner>
+            <span>Saving...</span>
+          } @else {
+            <span>{{ isEditMode ? 'Save changes' : 'Create site' }}</span>
+          }
+        </span>
+      </button>
+    </div>
+  </form>
+</div>

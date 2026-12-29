@@ -1,0 +1,317 @@
+<div class="mx-auto max-w-5xl space-y-5">
+  <div>
+    <a
+      routerLink="/sites"
+      class="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+    >
+      <svg lucideArrowLeft class="h-4 w-4"></svg>
+      <span>Back to Sites</span>
+    </a>
+  </div>
+
+  @if (siteResource.isLoading() && !site()) {
+    <div
+      class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900"
+      aria-label="Loading site details"
+    >
+      <div class="h-7 w-64 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>
+      <div class="h-4 w-48 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800"></div>
+      <div class="h-40 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"></div>
+    </div>
+  } @else if (siteError()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 p-5 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200"
+    >
+      <div class="flex items-center gap-2 font-medium">
+        <svg lucideCircleExclamationPoint class="h-5 w-5 shrink-0"></svg>
+        <span>{{ siteError() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="siteResource.reload()"
+        class="inline-flex min-h-10 cursor-pointer items-center rounded-xl bg-red-700 px-4 text-xs font-semibold text-white hover:bg-red-800"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (site(); as s) {
+    <!-- Site Header Card -->
+    <section
+      class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+        <div class="flex min-w-0 items-start gap-3.5">
+          <div
+            class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
+          >
+            <svg lucideBuilding class="h-6 w-6"></svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+                {{ s.siteName }}
+              </h1>
+              <app-status-badge
+                [label]="s.isActive ? 'Active' : 'Inactive'"
+                [variant]="s.isActive ? 'success' : 'neutral'"
+              />
+            </div>
+            <p class="mt-1 flex items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+              <svg lucideMapPin class="h-4 w-4 shrink-0"></svg>
+              <span>{{ s.location }}</span>
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          @if (mapLink(); as url) {
+            <a
+              [href]="url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              <svg lucideExternalLink class="h-4 w-4"></svg>
+              <span>Open map</span>
+            </a>
+          }
+
+          @if (canManage()) {
+            <button
+              type="button"
+              (click)="openEditDialog()"
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+            >
+              <svg lucidePencil class="h-4 w-4"></svg>
+              <span>Edit site</span>
+            </button>
+
+            <button
+              type="button"
+              (click)="confirmToggleStatus()"
+              class="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+            >
+              <svg lucidePower class="h-4 w-4"></svg>
+              <span>{{ s.isActive ? 'Deactivate' : 'Activate' }}</span>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabs (@angular/aria/tabs) -->
+    <section
+      ngTabs
+      class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div
+        ngTabList
+        [selectedTab]="selectedTab()"
+        (selectedTabChange)="onTabChange($event)"
+        aria-label="Site details sections"
+        class="flex overflow-x-auto border-b border-slate-200 bg-slate-50/80 px-3 pt-2 dark:border-slate-800 dark:bg-slate-950/60"
+      >
+        <button
+          ngTab
+          type="button"
+          value="info"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 aria-selected:border-blue-700 aria-selected:font-semibold aria-selected:text-blue-800 dark:text-slate-400 dark:hover:text-slate-100 dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300"
+        >
+          <svg lucideInfo class="h-4 w-4"></svg>
+          <span>Info</span>
+        </button>
+
+        <button
+          ngTab
+          type="button"
+          value="users"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 aria-selected:border-blue-700 aria-selected:font-semibold aria-selected:text-blue-800 dark:text-slate-400 dark:hover:text-slate-100 dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300"
+        >
+          <svg lucideUsers class="h-4 w-4"></svg>
+          <span>Users ({{ assignedUsers().length }})</span>
+        </button>
+
+        <button
+          ngTab
+          type="button"
+          value="workers"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 border-b-2 border-transparent px-4 py-2.5 text-sm font-medium text-slate-600 hover:text-slate-900 aria-selected:border-blue-700 aria-selected:font-semibold aria-selected:text-blue-800 dark:text-slate-400 dark:hover:text-slate-100 dark:aria-selected:border-blue-400 dark:aria-selected:text-blue-300"
+        >
+          <svg lucideHardHat class="h-4 w-4"></svg>
+          <span>Workers ({{ assignedWorkers().length || assignedWorkerIds().length }})</span>
+        </button>
+      </div>
+
+      <!-- Info Panel -->
+      <div ngTabPanel value="info" class="p-6">
+        <ng-template ngTabContent>
+          <dl class="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Supervisor</dt>
+              <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                {{ s.supervisorName || 'Unassigned' }}
+              </dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Project Manager</dt>
+              <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                {{ s.managerName || 'Unassigned' }}
+              </dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Coordinates</dt>
+              <dd class="mt-1 font-mono text-xs text-slate-800 dark:text-slate-200">
+                @if (s.latitude !== null && s.longitude !== null) {
+                  {{ s.latitude }}, {{ s.longitude }}
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+              <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Created / Updated</dt>
+              <dd class="mt-1 text-slate-900 dark:text-slate-100">
+                {{ s.createdAt | appDate: preferences.dateFormat() : true }}
+                @if (s.updatedAt) {
+                  <span class="block text-xs text-slate-500 dark:text-slate-400">
+                    Updated {{ s.updatedAt | appDate: preferences.dateFormat() : true }}
+                  </span>
+                }
+              </dd>
+            </div>
+
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 sm:col-span-2 dark:border-slate-800 dark:bg-slate-800/50">
+              <dt class="text-xs font-medium text-slate-500 dark:text-slate-400">Description / Work Notes</dt>
+              <dd class="mt-1 whitespace-pre-line text-slate-800 dark:text-slate-200">
+                {{ s.description || 'No description provided.' }}
+              </dd>
+            </div>
+          </dl>
+        </ng-template>
+      </div>
+
+      <!-- Users Panel -->
+      <div ngTabPanel value="users" class="p-6">
+        <ng-template ngTabContent>
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Max 1 Supervisor and max 1 Manager per site.
+              </p>
+              @if (canManage()) {
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="User assignment dialog wires in CP1.3"
+                  class="inline-flex min-h-10 cursor-not-allowed items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                >
+                  <svg lucideUsers class="h-4 w-4"></svg>
+                  <span>Assign users (CP1.3)</span>
+                </button>
+              }
+            </div>
+
+            @if (!canViewUsers()) {
+              <app-empty-state
+                title="User roster restricted"
+                description="Only Managers and Admins can view site-wide user assignments."
+              />
+            } @else if (assignedUsers().length === 0) {
+              <app-empty-state
+                title="No users assigned"
+                description="Use Assign users (CP1.3) to link a Supervisor, Manager, or Employees to this site."
+              />
+            } @else {
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table mat-table [dataSource]="assignedUsers()" class="w-full">
+                  <ng-container matColumnDef="fullName">
+                    <th mat-header-cell *matHeaderCellDef>Name</th>
+                    <td mat-cell *matCellDef="let user" class="font-medium">{{ user.fullName }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="email">
+                    <th mat-header-cell *matHeaderCellDef>Email</th>
+                    <td mat-cell *matCellDef="let user" class="text-slate-600 dark:text-slate-400">
+                      {{ user.email }}
+                    </td>
+                  </ng-container>
+                  <ng-container matColumnDef="role">
+                    <th mat-header-cell *matHeaderCellDef>Role</th>
+                    <td mat-cell *matCellDef="let user">
+                      <app-status-badge [label]="user.role" variant="info" />
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="userColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: userColumns"></tr>
+                </table>
+              </div>
+            }
+          </div>
+        </ng-template>
+      </div>
+
+      <!-- Workers Panel -->
+      <div ngTabPanel value="workers" class="p-6">
+        <ng-template ngTabContent>
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-sm text-slate-600 dark:text-slate-400">
+                Trade crew currently allocated to {{ s.siteName }}.
+              </p>
+              @if (canViewWorkers()) {
+                <button
+                  type="button"
+                  disabled
+                  aria-disabled="true"
+                  title="Worker assignment dialog wires in CP1.3"
+                  class="inline-flex min-h-10 cursor-not-allowed items-center gap-1.5 rounded-xl border border-slate-300 bg-slate-100 px-3.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+                >
+                  <svg lucideHardHat class="h-4 w-4"></svg>
+                  <span>Assign workers (CP1.3)</span>
+                </button>
+              }
+            </div>
+
+            @if (assignedWorkers().length > 0) {
+              <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                <table mat-table [dataSource]="assignedWorkers()" class="w-full">
+                  <ng-container matColumnDef="fullName">
+                    <th mat-header-cell *matHeaderCellDef>Worker</th>
+                    <td mat-cell *matCellDef="let worker" class="font-medium">{{ worker.fullName }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="category">
+                    <th mat-header-cell *matHeaderCellDef>Category</th>
+                    <td mat-cell *matCellDef="let worker">{{ worker.category }}</td>
+                  </ng-container>
+                  <ng-container matColumnDef="subcategoryName">
+                    <th mat-header-cell *matHeaderCellDef>Trade</th>
+                    <td mat-cell *matCellDef="let worker">{{ worker.subcategoryName || '—' }}</td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="workerColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: workerColumns"></tr>
+                </table>
+              </div>
+            } @else if (assignedWorkerIds().length > 0) {
+              <div class="flex flex-wrap gap-2">
+                @for (wid of assignedWorkerIds(); track wid) {
+                  <app-status-badge [label]="'Worker #' + wid" variant="neutral" />
+                }
+              </div>
+            } @else {
+              <app-empty-state
+                title="No workers assigned"
+                description="Worker profiles connect via CP2.4 and dual-list assignment in CP1.3."
+              />
+            }
+          </div>
+        </ng-template>
+      </div>
+    </section>
+  }
+</div>

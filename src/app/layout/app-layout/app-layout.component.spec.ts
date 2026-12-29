@@ -77,6 +77,7 @@ describe('AppLayoutComponent', () => {
             currentUser: currentUserSignal.asReadonly(),
             isAuthenticated: () => true,
             userRole: () => 'Admin',
+            hasAnyRole: (roles: readonly string[]) => roles.includes('Admin'),
             logout: vi.fn(),
           },
         },

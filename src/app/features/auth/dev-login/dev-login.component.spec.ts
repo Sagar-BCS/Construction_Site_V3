@@ -53,7 +53,7 @@ describe('DevLoginComponent', () => {
     ) as HTMLInputElement;
 
     expect(emailInput.value).toBe('admin@gmail.com');
-    expect(passwordInput.value).toBe('Password123');
+    expect(passwordInput.value).toBe('pass1234');
   });
 
   it('keeps submit button clickable when invalid and reveals validation errors on submit', async () => {

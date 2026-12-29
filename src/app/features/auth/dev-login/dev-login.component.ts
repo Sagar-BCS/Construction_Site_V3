@@ -22,31 +22,31 @@ const DEV_PRESETS: readonly DevQuickFillPreset[] = [
     role: 'SuperAdmin',
     label: 'SuperAdmin',
     email: 'superadmin@gmail.com',
-    password: 'Password123',
+    password: 'pass1234',
   },
   {
     role: 'Admin',
     label: 'Admin',
     email: 'admin@gmail.com',
-    password: 'Password123',
+    password: 'pass1234',
   },
   {
     role: 'Manager',
     label: 'Manager',
     email: 'manager@gmail.com',
-    password: 'Password123',
+    password: 'pass1234',
   },
   {
     role: 'Supervisor',
     label: 'Supervisor',
     email: 'sup@gmail.com',
-    password: 'Password123',
+    password: 'pass1234',
   },
   {
     role: 'Employee',
     label: 'Employee',
     email: 'emp@gmail.com',
-    password: 'Password123',
+    password: 'pass1234',
   },
 ];
 

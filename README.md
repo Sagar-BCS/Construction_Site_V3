@@ -74,8 +74,10 @@ BuildCore V3 is being delivered incrementally across small, verified component c
   - `CP0.4` Dynamic App Shell (`Sidebar`, `Header`, `Breadcrumb`, `Cmd+K` Command Palette, Mobile Sticky Bottom Bar `51px` targets, Light/Dark & `Compact`/`Normal`/`Spacious` Density Toggle, Shared UI Primitives; `27/27` Vitest tests + Playwright verified)
   - `CP0.5` Functional Settings (`Profile`, `Preferences` w/ persisted `dateFormat` + `appDate` pipe, `Security` Change Password Signal Form; `32/32` Vitest tests + Playwright verified)
   - `CP2.1` Backend Attendance & Calendar Heatmap API (`26/26` xUnit tests passing)
-- **Next Up (`CP1.2` → `CP5.3`):**
-  - Settings & Change Password UI (`CP0.5`), Sites & Dual-List Assignment UI + Role-Adaptive Dashboard (`CP1.2`–`CP1.5`)
+  - `CP1.2` Sites List (`/sites`), Site Detail Tabs (`/sites/:id`), and Signal-Form Create/Edit Dialog (`36/36` Vitest tests + Playwright desktop/mobile verified)
+  - `CP2.4` Backend Workforce Schema & API (`Users`, `Workers` w/ KYC Documents, `Subcategories`, `Contractors`; `30/30` xUnit tests passing)
+- **Next Up (`CP1.3` → `CP5.3`):**
+  - Dual-List Site Assignments & Role-Adaptive Dashboard (`CP1.3`, `CP1.5`)
   - Attendance Clock-In, `@defer` Chart.js Reports, Calendar Heatmap & Workforce/Contractor/KYC Document Management (`CP2.1`–`CP2.7`)
   - Machinery Meter-Difference Logbook (`Working`/`Idle`/`No Work`/`Transfer`), Exact Diesel Cost/Debit & Settlement Reports + Excel Export (`CP3.1`–`CP3.5`)
   - Expenses w/ Numeric Amount & Split-Screen Receipt Approval + Salary Slip Upload/Viewer (`CP4.1`–`CP4.4`)

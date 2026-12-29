@@ -112,6 +112,21 @@ export class CommandPaletteComponent {
       });
     }
 
+    if (
+      ['SuperAdmin', 'Admin', 'Manager'].includes(this.authService.userRole()) &&
+      !navActions.some((a) => a.route === '/sites')
+    ) {
+      navActions.push({
+        id: 'nav-sites-fallback',
+        title: 'Sites',
+        subtitle: 'Management · /sites',
+        category: 'Navigation',
+        iconKey: 'building-2',
+        actionType: 'route',
+        route: '/sites',
+      });
+    }
+
     const themeLabel =
       this.preferences.theme() === 'dark'
         ? 'Switch to Light theme'

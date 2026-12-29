@@ -1,0 +1,326 @@
+<div class="mx-auto max-w-6xl space-y-5">
+  <!-- Header -->
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+        Construction Sites
+      </h1>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        Monitor active jobsites, assigned supervisors, managers, and crew counts.
+      </p>
+    </div>
+
+    @if (canManage()) {
+      <button
+        type="button"
+        (click)="openCreateDialog()"
+        class="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 dark:bg-blue-600 dark:hover:bg-blue-500"
+      >
+        <svg lucidePlus class="h-4 w-4 shrink-0"></svg>
+        <span>Add site</span>
+      </button>
+    }
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <section
+    class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900"
+  >
+    <div class="relative min-w-0 flex-1 sm:max-w-sm">
+      <svg
+        lucideSearch
+        class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400"
+      ></svg>
+      <input
+        type="search"
+        [value]="searchInput()"
+        (input)="onSearchChange($event)"
+        placeholder="Search by site name or location..."
+        aria-label="Search sites"
+        class="min-h-11 w-full rounded-xl border border-slate-300 bg-white py-2 pr-9 pl-9 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500"
+      />
+      @if (searchInput()) {
+        <button
+          type="button"
+          (click)="clearSearch()"
+          aria-label="Clear search"
+          class="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+        >
+          <svg lucideX class="h-4 w-4"></svg>
+        </button>
+      }
+    </div>
+
+    <div
+      role="group"
+      aria-label="Filter by site status"
+      class="inline-flex rounded-xl border border-slate-300 bg-slate-100 p-1 dark:border-slate-700 dark:bg-slate-800"
+    >
+      @for (opt of statusFilterOptions; track opt) {
+        <button
+          type="button"
+          (click)="setStatusFilter(opt)"
+          [attr.aria-pressed]="statusFilter() === opt"
+          [class]="
+            statusFilter() === opt
+              ? 'min-h-9 cursor-pointer rounded-lg bg-white px-3 text-xs font-semibold capitalize text-blue-800 shadow-2xs dark:bg-slate-900 dark:text-blue-300'
+              : 'min-h-9 cursor-pointer rounded-lg px-3 text-xs font-medium capitalize text-slate-700 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
+          "
+        >
+          {{ opt }}
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Error Banner -->
+  @if (errorMessage()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200"
+    >
+      <div class="flex items-center gap-2 font-medium">
+        <svg lucideCircleExclamationPoint class="h-4 w-4 shrink-0"></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="sitesResource.reload()"
+        class="inline-flex min-h-9 cursor-pointer items-center rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800"
+      >
+        Retry
+      </button>
+    </div>
+  }
+
+  <!-- Loading Skeleton -->
+  @if (sitesResource.isLoading() && items().length === 0) {
+    <div
+      class="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+      aria-label="Loading sites"
+    >
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="h-12 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800"></div>
+      }
+    </div>
+  } @else if (items().length === 0 && !errorMessage()) {
+    <app-empty-state
+      title="No construction sites found"
+      [description]="
+        searchInput() || statusFilter() !== 'all'
+          ? 'Try adjusting your search or status filter.'
+          : 'Create your first jobsite to start assigning supervisors and crew.'
+      "
+      [actionLabel]="canManage() && !searchInput() && statusFilter() === 'all' ? 'Add site' : ''"
+      (actionClick)="openCreateDialog()"
+    />
+  } @else if (items().length > 0) {
+    <!-- Desktop Data Table -->
+    <div
+      class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:block dark:border-slate-800 dark:bg-slate-900"
+    >
+      <div class="overflow-x-auto">
+        <table mat-table [dataSource]="items()" class="bc-sites-table w-full">
+          <ng-container matColumnDef="siteName">
+            <th mat-header-cell *matHeaderCellDef>Site</th>
+            <td mat-cell *matCellDef="let site">
+              <a
+                [routerLink]="['/sites', site.siteId]"
+                class="inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline dark:text-blue-400"
+              >
+                <svg lucideBuilding class="h-4 w-4 shrink-0"></svg>
+                <span>{{ site.siteName }}</span>
+              </a>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="location">
+            <th mat-header-cell *matHeaderCellDef>Location</th>
+            <td mat-cell *matCellDef="let site" class="text-slate-600 dark:text-slate-300">
+              <span class="inline-flex items-center gap-1.5">
+                <svg lucideMapPin class="h-3.5 w-3.5 shrink-0 text-slate-400"></svg>
+                <span>{{ site.location }}</span>
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="supervisor">
+            <th mat-header-cell *matHeaderCellDef>Supervisor</th>
+            <td mat-cell *matCellDef="let site" class="text-slate-700 dark:text-slate-300">
+              {{ site.supervisorName || 'Unassigned' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="manager">
+            <th mat-header-cell *matHeaderCellDef>Manager</th>
+            <td mat-cell *matCellDef="let site" class="text-slate-700 dark:text-slate-300">
+              {{ site.managerName || 'Unassigned' }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="crew">
+            <th mat-header-cell *matHeaderCellDef>Assigned</th>
+            <td mat-cell *matCellDef="let site" class="text-xs text-slate-600 dark:text-slate-400">
+              {{ site.assignedUserCount }} users · {{ site.assignedWorkerCount }} workers
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Status</th>
+            <td mat-cell *matCellDef="let site">
+              <app-status-badge
+                [label]="site.isActive ? 'Active' : 'Inactive'"
+                [variant]="site.isActive ? 'success' : 'neutral'"
+              />
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="text-right">Actions</th>
+            <td mat-cell *matCellDef="let site">
+              <div class="flex items-center justify-end gap-1">
+                <a
+                  [routerLink]="['/sites', site.siteId]"
+                  aria-label="View site details"
+                  title="View details"
+                  class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <svg lucideEye class="h-4 w-4"></svg>
+                </a>
+
+                @if (canManage()) {
+                  <button
+                    type="button"
+                    (click)="openEditDialog(site)"
+                    aria-label="Edit site"
+                    title="Edit site"
+                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                  >
+                    <svg lucidePencil class="h-4 w-4"></svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Assign users (available in CP1.3)"
+                    class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg text-slate-400 opacity-50 dark:text-slate-500"
+                  >
+                    <svg lucideUsers class="h-4 w-4"></svg>
+                  </button>
+                }
+
+                @if (canManageWorkers()) {
+                  <button
+                    type="button"
+                    disabled
+                    aria-disabled="true"
+                    title="Assign workers (available in CP1.3)"
+                    class="inline-flex h-9 w-9 cursor-not-allowed items-center justify-center rounded-lg text-slate-400 opacity-50 dark:text-slate-500"
+                  >
+                    <svg lucideHardHat class="h-4 w-4"></svg>
+                  </button>
+                }
+
+                @if (canManage()) {
+                  <button
+                    type="button"
+                    (click)="confirmToggleStatus(site)"
+                    [attr.aria-label]="site.isActive ? 'Deactivate site' : 'Activate site'"
+                    [title]="site.isActive ? 'Deactivate site' : 'Activate site'"
+                    class="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-amber-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-amber-400"
+                  >
+                    <svg lucidePower class="h-4 w-4"></svg>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- Mobile Card List -->
+    <div class="space-y-3 md:hidden">
+      @for (site of items(); track site.siteId) {
+        <article
+          class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+        >
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <a
+                [routerLink]="['/sites', site.siteId]"
+                class="block truncate text-base font-semibold text-blue-700 hover:underline dark:text-blue-400"
+              >
+                {{ site.siteName }}
+              </a>
+              <p class="mt-0.5 flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
+                <svg lucideMapPin class="h-3.5 w-3.5 shrink-0"></svg>
+                <span class="truncate">{{ site.location }}</span>
+              </p>
+            </div>
+            <app-status-badge
+              [label]="site.isActive ? 'Active' : 'Inactive'"
+              [variant]="site.isActive ? 'success' : 'neutral'"
+            />
+          </div>
+
+          <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+            <div class="min-w-0">
+              <dt class="text-slate-500 dark:text-slate-400">Supervisor</dt>
+              <dd class="truncate font-medium text-slate-900 dark:text-slate-100">
+                {{ site.supervisorName || 'Unassigned' }}
+              </dd>
+            </div>
+            <div class="min-w-0">
+              <dt class="text-slate-500 dark:text-slate-400">Manager</dt>
+              <dd class="truncate font-medium text-slate-900 dark:text-slate-100">
+                {{ site.managerName || 'Unassigned' }}
+              </dd>
+            </div>
+          </dl>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <a
+              [routerLink]="['/sites', site.siteId]"
+              class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            >
+              <svg lucideEye class="h-4 w-4"></svg>
+              <span>Details</span>
+            </a>
+
+            @if (canManage()) {
+              <button
+                type="button"
+                (click)="openEditDialog(site)"
+                class="inline-flex min-h-11 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <svg lucidePencil class="h-4 w-4"></svg>
+                <span>Edit</span>
+              </button>
+
+              <button
+                type="button"
+                (click)="confirmToggleStatus(site)"
+                class="inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              >
+                <svg lucidePower class="h-4 w-4"></svg>
+                <span>{{ site.isActive ? 'Deactivate' : 'Activate' }}</span>
+              </button>
+            }
+          </div>
+        </article>
+      }
+    </div>
+
+    <app-pagination
+      [length]="totalCount()"
+      [pageSize]="pageSize()"
+      [pageIndex]="page() - 1"
+      (pageChange)="onPageChange($event)"
+    />
+  }
+</div>
