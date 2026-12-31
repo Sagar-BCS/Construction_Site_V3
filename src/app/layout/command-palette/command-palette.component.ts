@@ -13,7 +13,6 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 import {
-  LucideCommand,
   LucideCornerDownLeft,
   LucideLogOut,
   LucideMoon,
@@ -45,7 +44,6 @@ interface PaletteAction {
     Option,
     NavIconComponent,
     LucideSearch,
-    LucideCommand,
     LucideX,
     LucideSun,
     LucideMoon,

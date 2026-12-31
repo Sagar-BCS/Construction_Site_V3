@@ -1,5 +1,13 @@
 @use '@angular/material' as mat;
 
+$bc-font-sans: (
+  ui-sans-serif,
+  system-ui,
+  'Segoe UI',
+  Roboto,
+  sans-serif
+);
+
 :root {
   color-scheme: light;
 
@@ -9,7 +17,7 @@
       tertiary: mat.$orange-palette,
       theme-type: light,
     ),
-    typography: Roboto,
+    typography: $bc-font-sans,
     density: 0,
   ));
 
@@ -39,8 +47,6 @@ html.dark {
       tertiary: mat.$orange-palette,
       theme-type: dark,
     ),
-    typography: Roboto,
-    density: 0,
   ));
 
   --bc-surface-canvas: #020617;

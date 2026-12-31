@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
-  LucideCommand,
   LucideLogOut,
   LucideMenu,
   LucideMoon,
@@ -46,7 +45,6 @@ const DENSITY_OPTIONS: readonly DensityOption[] = [
     ToolbarWidgetGroup,
     LucideMenu,
     LucideSearch,
-    LucideCommand,
     LucideSun,
     LucideMoon,
     LucideUser,
