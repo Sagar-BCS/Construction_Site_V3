@@ -34,6 +34,8 @@ import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.
 import { PaginationComponent } from '../../../shared/ui/pagination/pagination.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { SiteFormDialogComponent } from '../site-form-dialog/site-form-dialog.component';
+import { SiteUserAssignmentDialogComponent } from '../site-user-assignment-dialog/site-user-assignment-dialog.component';
+import { SiteWorkerAssignmentDialogComponent } from '../site-worker-assignment-dialog/site-worker-assignment-dialog.component';
 import { SiteListItemResponse, SiteListQuery } from '../site.model';
 import { SiteService } from '../site.service';
 
@@ -181,6 +183,32 @@ export class SiteListComponent {
       width: '560px',
       maxWidth: '95vw',
       data: { siteId: site.siteId },
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.sitesResource.reload();
+      }
+    });
+  }
+
+  protected openUserAssignmentDialog(site: SiteListItemResponse): void {
+    const ref = this.dialog.open(SiteUserAssignmentDialogComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      data: { siteId: site.siteId, siteName: site.siteName },
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.sitesResource.reload();
+      }
+    });
+  }
+
+  protected openWorkerAssignmentDialog(site: SiteListItemResponse): void {
+    const ref = this.dialog.open(SiteWorkerAssignmentDialogComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      data: { siteId: site.siteId, siteName: site.siteName },
     });
     ref.afterClosed().subscribe((saved) => {
       if (saved) {

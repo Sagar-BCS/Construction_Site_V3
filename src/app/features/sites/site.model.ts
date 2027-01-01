@@ -67,6 +67,10 @@ export interface SiteUserAssignmentsResponse {
   availableUsers: SiteAssignedUserResponse[];
 }
 
+export interface UpdateSiteUsersRequest {
+  userIds: string[];
+}
+
 export interface SiteWorkerSummaryResponse {
   workerId: number;
   fullName: string;
@@ -79,6 +83,10 @@ export interface SiteWorkerAssignmentsResponse {
   assignedWorkerIds: number[];
   assignedWorkers: SiteWorkerSummaryResponse[];
   availableWorkers: SiteWorkerSummaryResponse[];
+}
+
+export interface UpdateSiteWorkersRequest {
+  workerIds: number[];
 }
 
 export interface SiteListQuery {

@@ -34,6 +34,8 @@ import {
 import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 import { StatusBadgeComponent } from '../../../shared/ui/status-badge/status-badge.component';
 import { SiteFormDialogComponent } from '../site-form-dialog/site-form-dialog.component';
+import { SiteUserAssignmentDialogComponent } from '../site-user-assignment-dialog/site-user-assignment-dialog.component';
+import { SiteWorkerAssignmentDialogComponent } from '../site-worker-assignment-dialog/site-worker-assignment-dialog.component';
 import { SiteService } from '../site.service';
 
 export type SiteDetailTab = 'info' | 'users' | 'workers';
@@ -184,6 +186,46 @@ export class SiteDetailComponent {
         this.siteResource.reload();
         if (this.canViewUsers()) {
           this.usersResource.reload();
+        }
+      }
+    });
+  }
+
+  protected openUserAssignmentDialog(): void {
+    const s = this.site();
+    if (!s) {
+      return;
+    }
+    const ref = this.dialog.open(SiteUserAssignmentDialogComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      data: { siteId: s.siteId, siteName: s.siteName },
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.siteResource.reload();
+        if (this.canViewUsers()) {
+          this.usersResource.reload();
+        }
+      }
+    });
+  }
+
+  protected openWorkerAssignmentDialog(): void {
+    const s = this.site();
+    if (!s) {
+      return;
+    }
+    const ref = this.dialog.open(SiteWorkerAssignmentDialogComponent, {
+      width: '860px',
+      maxWidth: '95vw',
+      data: { siteId: s.siteId, siteName: s.siteName },
+    });
+    ref.afterClosed().subscribe((saved) => {
+      if (saved) {
+        this.siteResource.reload();
+        if (this.canViewWorkers()) {
+          this.workersResource.reload();
         }
       }
     });

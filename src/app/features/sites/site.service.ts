@@ -13,6 +13,8 @@ import {
   SiteWorkerAssignmentsResponse,
   UpdateSiteRequest,
   UpdateSiteStatusRequest,
+  UpdateSiteUsersRequest,
+  UpdateSiteWorkersRequest,
 } from './site.model';
 
 @Service()
@@ -89,6 +91,44 @@ export class SiteService {
     return firstValueFrom(
       this.api.get<SiteUserAssignmentsResponse>(
         `/api/v2/sites/${siteId}/users`,
+        { context },
+      ),
+    );
+  }
+
+  updateSiteUsers(
+    siteId: number,
+    userIds: string[],
+  ): Promise<SiteUserAssignmentsResponse> {
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    return firstValueFrom(
+      this.api.put<SiteUserAssignmentsResponse, UpdateSiteUsersRequest>(
+        `/api/v2/sites/${siteId}/users`,
+        { userIds },
+        { context },
+      ),
+    );
+  }
+
+  getSiteWorkers(siteId: number): Promise<SiteWorkerAssignmentsResponse> {
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    return firstValueFrom(
+      this.api.get<SiteWorkerAssignmentsResponse>(
+        `/api/v2/sites/${siteId}/workers`,
+        { context },
+      ),
+    );
+  }
+
+  updateSiteWorkers(
+    siteId: number,
+    workerIds: number[],
+  ): Promise<SiteWorkerAssignmentsResponse> {
+    const context = new HttpContext().set(SKIP_ERROR_TOAST, true);
+    return firstValueFrom(
+      this.api.put<SiteWorkerAssignmentsResponse, UpdateSiteWorkersRequest>(
+        `/api/v2/sites/${siteId}/workers`,
+        { workerIds },
         { context },
       ),
     );
