@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.bc-dashboard-table ::ng-deep .mat-mdc-header-row,
+.bc-dashboard-table ::ng-deep .mat-mdc-row {
+  height: var(--bc-density-row-height, 44px);
+}
+
+.bc-dashboard-table ::ng-deep .mat-mdc-cell,
+.bc-dashboard-table ::ng-deep .mat-mdc-header-cell {
+  font-size: var(--bc-density-font-size, 0.875rem);
+  padding: var(--bc-density-cell-py, 10px) var(--bc-density-cell-px, 16px);
+}

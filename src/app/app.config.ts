@@ -4,6 +4,7 @@ import {
   ErrorHandler,
   provideBrowserGlobalErrorListeners,
 } from '@angular/core';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import {
   provideRouter,
   withComponentInputBinding,
@@ -27,5 +28,6 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions(),
     ),
     provideHttpClient(withInterceptors([authInterceptor, errorInterceptor])),
+    provideNativeDateAdapter(),
   ],
 };

@@ -78,9 +78,10 @@ BuildCore V3 is being delivered incrementally across small, verified component c
   - `CP2.4` Backend Workforce Schema & API (`Users`, `Workers` w/ KYC Documents, `Subcategories`, `Contractors`; `30/30` xUnit tests passing)
   - `CP1.3` Dual-List Site Assignment Dialogs (`SiteUserAssignmentDialogComponent` w/ max-1 Supervisor & max-1 Manager guardrails, `SiteWorkerAssignmentDialogComponent`; `39/39` Vitest tests + Playwright desktop/mobile verified)
   - `CP3.1` Backend Machinery Catalog, Types (`DELETE /types/{id}` 409 guard), Billing Config (`Hourly`/`Daily`/`FixedMonthly`, `DeductDiesel`) & Hybrid Dev Seed (`34/34` xUnit tests passing)
-- **Next Up (`CP1.5` → `CP5.3`):**
-  - Role-Adaptive Dashboard & Schedule Presets (`CP1.5`)
-  - Attendance Clock-In, `@defer` Chart.js Reports, Calendar Heatmap & Workforce/Contractor/KYC Document Management (`CP2.1`–`CP2.7`)
+  - `CP1.5` Role-Adaptive Dashboard (`/dashboard`, `@boundary` isolation, 0-KB SVG KPIs, 3-Day Schedule & SQL Presets CRUD; `44/44` Vitest tests + Playwright desktop/mobile verified)
+  - `CP3.3` Backend Machinery Logs (`Working`/`Idle`/`NoWork`/`Transfer`), Diesel Cost & Settlement Adjustments API + Dev Seed (`38/38` xUnit tests passing)
+- **Next Up (`CP2.2` → `CP5.3`):**
+  - Attendance Clock-In, `@defer` Chart.js Reports, Calendar Heatmap & Workforce/Contractor/KYC Document Management (`CP2.2`–`CP2.7`)
   - Machinery Meter-Difference Logbook (`Working`/`Idle`/`No Work`/`Transfer`), Exact Diesel Cost/Debit & Settlement Reports + Excel Export (`CP3.1`–`CP3.5`)
   - Expenses w/ Numeric Amount & Split-Screen Receipt Approval + Salary Slip Upload/Viewer (`CP4.1`–`CP4.4`)
   - Rebuilt Site Stocks Catalog, Requests, Approvals & Usage Movement Logs (`CP5.1`–`CP5.3`)

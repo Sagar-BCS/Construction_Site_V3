@@ -1,0 +1,587 @@
+<div class="mx-auto max-w-6xl space-y-6">
+  <!-- Top Welcome & Action Header -->
+  <section class="flex flex-wrap items-center justify-between gap-4">
+    <div class="min-w-0">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+          Welcome, {{ displayName() }}
+        </h1>
+        @if (summary(); as s) {
+          <app-status-badge [label]="s.role" variant="info" />
+        }
+      </div>
+      <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        @if (summary()?.isManagementView) {
+          Live multi-site operations overview, daily shifts, and pending approvals.
+        } @else {
+          Today's assigned site details, attendance status, and upcoming 3-day shifts.
+        }
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <button
+        type="button"
+        (click)="summaryResource.reload()"
+        [disabled]="summaryResource.isLoading()"
+        class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+      >
+        <svg lucideRefreshCw class="h-4 w-4"></svg>
+        <span>Refresh</span>
+      </button>
+
+      @if (
+        canManageSchedule() &&
+        ((summary()?.isManagementView && managementSiteOptions().length > 0) ||
+          (!summary()?.isManagementView && summary()?.primarySite))
+      ) {
+        <button
+          type="button"
+          (click)="openScheduleDialog()"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+        >
+          <svg lucidePlus class="h-4 w-4"></svg>
+          <span>Schedule shift</span>
+        </button>
+      }
+    </div>
+  </section>
+
+  <!-- Loading Skeleton -->
+  @if (summaryResource.isLoading() && !summary()) {
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Loading dashboard">
+      @for (card of [1, 2, 3]; track card) {
+        <div
+          class="h-40 animate-pulse rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+        ></div>
+      }
+    </div>
+  } @else if (errorMessage()) {
+    <div
+      role="alert"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-300 bg-red-50 p-5 text-sm text-red-800 dark:border-red-800 dark:bg-red-950/60 dark:text-red-200"
+    >
+      <div class="flex items-center gap-2 font-medium">
+        <svg lucideCircleExclamationPoint class="h-5 w-5 shrink-0"></svg>
+        <span>{{ errorMessage() }}</span>
+      </div>
+      <button
+        type="button"
+        (click)="summaryResource.reload()"
+        class="inline-flex min-h-10 cursor-pointer items-center rounded-xl bg-red-700 px-4 text-xs font-semibold text-white hover:bg-red-800"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (summary(); as s) {
+    @boundary {
+      @if (s.isManagementView && s.managementOverview; as mgmt) {
+        <!-- MANAGEMENT KPI CARDS (Zero-KB Inline SVGs) -->
+        <section
+          aria-label="Management metrics"
+          class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"
+        >
+          <!-- Active Sites -->
+          <article
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Active Sites
+                </p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {{ mgmt.activeSitesCount }}
+                </p>
+              </div>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                <svg lucideBuilding class="h-5 w-5"></svg>
+              </div>
+            </div>
+            <svg viewBox="0 0 100 18" class="mt-4 h-4 w-full text-blue-600 dark:text-blue-400" aria-hidden="true">
+              <rect x="0" y="10" width="14" height="8" rx="2" fill="currentColor" opacity="0.3" />
+              <rect x="18" y="6" width="14" height="12" rx="2" fill="currentColor" opacity="0.5" />
+              <rect x="36" y="8" width="14" height="10" rx="2" fill="currentColor" opacity="0.65" />
+              <rect x="54" y="3" width="14" height="15" rx="2" fill="currentColor" opacity="0.85" />
+              <rect x="72" y="1" width="14" height="17" rx="2" fill="currentColor" />
+            </svg>
+          </article>
+
+          <!-- Attendance Today (with inline SVG progress ring) -->
+          <article
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Staff Present Today
+                </p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {{ mgmt.todayPresentUsersCount }}/{{ mgmt.todayAssignedUsersCount }}
+                </p>
+              </div>
+              <svg viewBox="0 0 36 36" class="h-11 w-11 shrink-0" aria-hidden="true">
+                <path
+                  d="M18 3 a 15 15 0 1 1 0 30 a 15 15 0 1 1 0 -30"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  class="text-slate-200 dark:text-slate-800"
+                />
+                <path
+                  d="M18 3 a 15 15 0 1 1 0 30 a 15 15 0 1 1 0 -30"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="3.5"
+                  stroke-linecap="round"
+                  [attr.stroke-dasharray]="attendanceDashArray()"
+                  class="text-emerald-600 dark:text-emerald-400"
+                />
+                <text
+                  x="18"
+                  y="21"
+                  text-anchor="middle"
+                  class="fill-slate-800 text-[9px] font-bold dark:fill-slate-100"
+                >
+                  {{ attendancePercent() }}%
+                </text>
+              </svg>
+            </div>
+            <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+              {{ mgmt.totalAssignedCrewCount }} trade workers assigned
+            </p>
+          </article>
+
+          <!-- Active Machinery -->
+          <article
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Active Machinery
+                </p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {{ mgmt.activeMachinerySessionsCount }}
+                </p>
+              </div>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                <svg lucideTractor class="h-5 w-5"></svg>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+              Running field equipment sessions
+            </p>
+          </article>
+
+          <!-- Pending Expenses -->
+          <article
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Pending Expenses
+                </p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {{ mgmt.pendingExpenseApprovalsCount }}
+                </p>
+              </div>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-800 dark:bg-purple-950 dark:text-purple-300">
+                <svg lucideReceipt class="h-5 w-5"></svg>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+              Receipts awaiting review
+            </p>
+          </article>
+
+          <!-- Pending Stock Requests -->
+          <article
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                  Stock Requests
+                </p>
+                <p class="mt-2 text-3xl font-bold tabular-nums text-slate-900 dark:text-white">
+                  {{ mgmt.pendingStockRequestsCount }}
+                </p>
+              </div>
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-800 dark:bg-teal-950 dark:text-teal-300">
+                <svg lucidePackage class="h-5 w-5"></svg>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-slate-600 dark:text-slate-400">
+              Pending material approvals
+            </p>
+          </article>
+        </section>
+
+        <!-- PER-SITE OPERATIONS TABLE / MOBILE CARDS -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">
+              Per-site daily operations
+            </h2>
+            @if (canOpenSites()) {
+              <a
+                routerLink="/sites"
+                class="text-sm font-semibold text-blue-700 hover:underline dark:text-blue-400"
+              >
+                Manage all sites
+              </a>
+            }
+          </div>
+
+          @if (mgmt.siteSummaries.length === 0) {
+            <app-empty-state
+              title="No active sites assigned"
+              description="Once active construction sites are created or assigned to you, daily shifts and crew presence appear here."
+            />
+          } @else {
+            <!-- Desktop Table -->
+            <div
+              class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs md:block dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div class="overflow-x-auto">
+                <table mat-table [dataSource]="mgmt.siteSummaries" class="bc-dashboard-table w-full">
+                  <ng-container matColumnDef="siteName">
+                    <th mat-header-cell *matHeaderCellDef>Site</th>
+                    <td mat-cell *matCellDef="let row">
+                      <a
+                        [routerLink]="['/sites', row.siteId]"
+                        class="block font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                      >
+                        {{ row.siteName }}
+                      </a>
+                      <span class="text-xs text-slate-500 dark:text-slate-400">{{ row.location }}</span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="supervisor">
+                    <th mat-header-cell *matHeaderCellDef>Supervisor</th>
+                    <td mat-cell *matCellDef="let row" class="text-slate-700 dark:text-slate-300">
+                      {{ row.supervisorName || 'Unassigned' }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="crew">
+                    <th mat-header-cell *matHeaderCellDef>Crew</th>
+                    <td mat-cell *matCellDef="let row" class="tabular-nums text-slate-700 dark:text-slate-300">
+                      {{ row.crewCount }} workers
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="todayShift">
+                    <th mat-header-cell *matHeaderCellDef>Today's Shift</th>
+                    <td mat-cell *matCellDef="let row">
+                      @if (row.todaySchedule; as sched) {
+                        <app-status-badge
+                          [label]="sched.startTime + ' – ' + sched.endTime"
+                          variant="info"
+                        />
+                      } @else {
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Not scheduled</span>
+                      }
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="attendance">
+                    <th mat-header-cell *matHeaderCellDef>Staff Attendance</th>
+                    <td mat-cell *matCellDef="let row" class="tabular-nums font-medium text-slate-800 dark:text-slate-200">
+                      {{ row.todayPresentUsersCount }} / {{ row.todayAssignedUsersCount }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="text-right">Action</th>
+                    <td mat-cell *matCellDef="let row" class="text-right">
+                      <button
+                        type="button"
+                        (click)="openScheduleDialog(row.siteId, row.siteName)"
+                        class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
+                      >
+                        <svg lucidePlus class="h-3.5 w-3.5"></svg>
+                        <span>Add shift</span>
+                      </button>
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="siteSummaryColumns"></tr>
+                  <tr mat-row *matRowDef="let row; columns: siteSummaryColumns"></tr>
+                </table>
+              </div>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="space-y-3 md:hidden">
+              @for (row of mgmt.siteSummaries; track row.siteId) {
+                <article
+                  class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <a
+                        [routerLink]="['/sites', row.siteId]"
+                        class="block truncate text-base font-semibold text-blue-700 hover:underline dark:text-blue-400"
+                      >
+                        {{ row.siteName }}
+                      </a>
+                      <p class="truncate text-xs text-slate-500 dark:text-slate-400">
+                        {{ row.location }}
+                      </p>
+                    </div>
+                    <app-status-badge
+                      [label]="row.todayPresentUsersCount + '/' + row.todayAssignedUsersCount + ' staff'"
+                      variant="info"
+                    />
+                  </div>
+
+                  <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs dark:bg-slate-800/60">
+                    <div class="min-w-0">
+                      <dt class="text-slate-500 dark:text-slate-400">Supervisor</dt>
+                      <dd class="truncate font-medium text-slate-900 dark:text-slate-100">
+                        {{ row.supervisorName || 'Unassigned' }}
+                      </dd>
+                    </div>
+                    <div class="min-w-0">
+                      <dt class="text-slate-500 dark:text-slate-400">Today's Shift</dt>
+                      <dd class="truncate font-medium text-slate-900 dark:text-slate-100">
+                        {{ row.todaySchedule ? row.todaySchedule.startTime + ' – ' + row.todaySchedule.endTime : 'Not scheduled' }}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  <button
+                    type="button"
+                    (click)="openScheduleDialog(row.siteId, row.siteName)"
+                    class="mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <svg lucidePlus class="h-4 w-4"></svg>
+                    <span>Add shift</span>
+                  </button>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      } @else {
+        <!-- EMPLOYEE / SUPERVISOR FIELD VIEW -->
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <!-- Assigned Site Card -->
+          <section
+            class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-7 dark:border-slate-800 dark:bg-slate-900"
+          >
+            @if (s.primarySite; as site) {
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300">
+                      <svg lucideBuilding class="h-5 w-5"></svg>
+                    </div>
+                    <div class="min-w-0">
+                      <h2 class="truncate text-lg font-semibold text-slate-900 dark:text-slate-50">
+                        {{ site.siteName }}
+                      </h2>
+                      <p class="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400">
+                        <svg lucideMapPin class="h-3.5 w-3.5 shrink-0"></svg>
+                        <span class="truncate">{{ site.location }}</span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                @if (primaryMapLink(); as mapUrl) {
+                  <a
+                    [href]="mapUrl"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  >
+                    <svg lucideExternalLink class="h-3.5 w-3.5"></svg>
+                    <span>Open map</span>
+                  </a>
+                }
+              </div>
+
+              <dl class="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                <div class="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-800/60">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">Site Supervisor</dt>
+                  <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                    {{ site.supervisorName || 'Unassigned' }}
+                  </dd>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 p-3.5 dark:bg-slate-800/60">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">Assigned Trade Crew</dt>
+                  <dd class="mt-1 flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                    <svg lucideHardHat class="h-4 w-4 text-amber-600"></svg>
+                    <span>{{ site.crewCount }} workers</span>
+                  </dd>
+                </div>
+
+                <div class="rounded-xl bg-slate-50 p-3.5 sm:col-span-2 dark:bg-slate-800/60">
+                  <dt class="text-xs text-slate-500 dark:text-slate-400">Today's Site Work</dt>
+                  <dd class="mt-1 text-slate-800 dark:text-slate-200">
+                    {{ site.todayWork || 'No daily work instructions posted yet.' }}
+                  </dd>
+                </div>
+              </dl>
+            } @else {
+              <app-empty-state
+                title="No site assigned yet"
+                description="Ask your project manager or administrator to assign you to an active construction site."
+              />
+            }
+          </section>
+
+          <!-- Today's Attendance Card -->
+          <section
+            class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5 dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                  Today's attendance
+                </h2>
+                <app-status-badge
+                  [label]="attendanceBadge().label"
+                  [variant]="attendanceBadge().variant"
+                />
+              </div>
+
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-400">
+                {{ s.todayAttendance.message }}
+              </p>
+
+              <dl class="mt-4 grid grid-cols-2 gap-3 text-xs">
+                <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                  <dt class="text-slate-500 dark:text-slate-400">Entry time</dt>
+                  <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                    {{
+                      s.todayAttendance.entryTime
+                        ? (s.todayAttendance.entryTime | appDate: preferences.dateFormat() : true)
+                        : 'Not clocked in'
+                    }}
+                  </dd>
+                </div>
+                <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+                  <dt class="text-slate-500 dark:text-slate-400">Exit time</dt>
+                  <dd class="mt-1 font-semibold text-slate-900 dark:text-slate-100">
+                    {{
+                      s.todayAttendance.exitTime
+                        ? (s.todayAttendance.exitTime | appDate: preferences.dateFormat() : true)
+                        : s.todayAttendance.entryTime
+                          ? 'Active shift'
+                          : 'Not clocked out'
+                    }}
+                  </dd>
+                </div>
+              </dl>
+
+              @if (s.todayAttendance.workedMinutes !== null) {
+                <div class="mt-3 flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                  <svg lucideCircleCheck class="h-4 w-4"></svg>
+                  <span>Logged today: {{ workedDurationLabel() }}</span>
+                </div>
+              }
+            </div>
+
+            <div class="mt-5">
+              <button
+                type="button"
+                disabled
+                aria-disabled="true"
+                title="Clock-in / clock-out dialog wires in CP2.2"
+                class="inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-slate-300 bg-slate-100 px-4 text-sm font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400"
+              >
+                <svg lucideClock class="h-4 w-4"></svg>
+                <span>Quick Clock-In (CP2.2)</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 3-Day Shift Schedule Card -->
+        <section
+          class="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+        >
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-900 dark:text-slate-50">
+                3-day shift schedule
+              </h2>
+              <p class="text-xs text-slate-600 dark:text-slate-400">
+                Upcoming shift windows starting today for your primary site.
+              </p>
+            </div>
+
+            @if (canManageSchedule() && s.primarySite) {
+              <button
+                type="button"
+                (click)="openScheduleDialog()"
+                class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-xl bg-blue-700 px-3.5 text-xs font-semibold text-white hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500"
+              >
+                <svg lucidePlus class="h-4 w-4"></svg>
+                <span>Add shift</span>
+              </button>
+            }
+          </div>
+
+          @if (s.scheduleDays.length === 0) {
+            <app-empty-state
+              title="No shifts scheduled in the next 3 days"
+              [description]="
+                canManageSchedule() && s.primarySite
+                  ? 'Add a shift schedule using SQL-backed presets.'
+                  : 'Your supervisor will post upcoming shift timings here.'
+              "
+              [actionLabel]="canManageSchedule() && s.primarySite ? 'Add shift' : ''"
+              (actionClick)="openScheduleDialog()"
+            />
+          } @else {
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              @for (day of s.scheduleDays; track day.scheduleId) {
+                <article
+                  class="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/60"
+                >
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {{ day.scheduleDate | appDate: preferences.dateFormat() }}
+                    </span>
+                    <svg lucideCalendar class="h-4 w-4 text-blue-700 dark:text-blue-400"></svg>
+                  </div>
+                  <p class="mt-2 flex items-center gap-1.5 text-base font-bold tabular-nums text-blue-800 dark:text-blue-300">
+                    <svg lucideClock class="h-4 w-4"></svg>
+                    <span>{{ day.startTime }} – {{ day.endTime }}</span>
+                  </p>
+                  @if (day.createdBy) {
+                    <p class="mt-2 truncate text-xs text-slate-500 dark:text-slate-400">
+                      Scheduled by {{ day.createdBy }}
+                    </p>
+                  }
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    } @error {
+      <div
+        role="alert"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-200"
+      >
+        <span>A dashboard panel failed to render cleanly.</span>
+        <button
+          type="button"
+          (click)="$reset()"
+          class="inline-flex min-h-10 cursor-pointer items-center rounded-xl bg-amber-700 px-4 text-xs font-semibold text-white hover:bg-amber-800"
+        >
+          Reload panel
+        </button>
+      </div>
+    }
+  }
+</div>

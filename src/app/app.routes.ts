@@ -28,8 +28,8 @@ export const routes: Routes = [
         path: 'dashboard',
         data: { breadcrumb: 'Dashboard' },
         loadComponent: () =>
-          import('./features/dashboard/dashboard-placeholder.component').then(
-            (m) => m.DashboardPlaceholderComponent,
+          import('./features/dashboard/dashboard.component').then(
+            (m) => m.DashboardComponent,
           ),
       },
       {

@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.bc-field-invalid ::ng-deep .mdc-notched-outline__leading,
+.bc-field-invalid ::ng-deep .mdc-notched-outline__notch,
+.bc-field-invalid ::ng-deep .mdc-notched-outline__trailing {
+  border-color: #b91c1c !important;
+}
